@@ -1,7 +1,35 @@
+import { useState, useEffect } from 'react'
+import ProductCard from './components/ProductCard'
+
 function App() {
+  const [products, setProducts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    fetch('https://dummyjson.com/products?limit=100')
+      .then((res) => res.json())
+      .then((data) => {
+        setProducts(data.products)
+        setLoading(false)
+      })
+      .catch(() => {
+        setError('Error al cargar los productos')
+        setLoading(false)
+      })
+  }, [])
+
+  if (loading) return <p>Cargando productos...</p>
+  if (error) return <p>{error}</p>
+
   return (
     <div>
       <h1>Mi Ecommerce</h1>
+      <div className="products-grid">
+        {products.map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
+      </div>
     </div>
   )
 }
