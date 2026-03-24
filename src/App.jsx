@@ -1,11 +1,14 @@
 import { useState, useEffect } from 'react'
 import ProductCard from './components/ProductCard'
 import CategoryFilter from './components/CategoryFilter'
+import SearchBar from './components/SearchBar'
 
 function App() {
   const [products, setProducts] = useState([])
   const [categories, setCategories] = useState([])
   const [selectedCategory, setSelectedCategory] = useState('')
+  const [searchText, setSearchText] = useState('')
+  const [onlyDiscount, setOnlyDiscount] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -28,9 +31,19 @@ function App() {
       .then((data) => setCategories(data))
   }, [])
 
-  const filteredProducts = selectedCategory
+  let filteredProducts = selectedCategory
     ? products.filter((p) => p.category === selectedCategory)
     : products
+
+  if (searchText) {
+    filteredProducts = filteredProducts.filter((p) =>
+      p.title.toLowerCase().includes(searchText.toLowerCase())
+    )
+  }
+
+  if (onlyDiscount) {
+    filteredProducts = filteredProducts.filter((p) => p.discountPercentage > 0)
+  }
 
   if (loading) return <p>Cargando productos...</p>
   if (error) return <p>{error}</p>
@@ -38,6 +51,15 @@ function App() {
   return (
     <div>
       <h1>Mi Ecommerce</h1>
+      <SearchBar value={searchText} onChange={setSearchText} />
+      <label>
+        <input
+          type="checkbox"
+          checked={onlyDiscount}
+          onChange={(e) => setOnlyDiscount(e.target.checked)}
+        />
+        Solo productos con descuento
+      </label>
       <CategoryFilter
         categories={categories}
         selected={selectedCategory}
